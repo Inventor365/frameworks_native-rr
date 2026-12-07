@@ -449,12 +449,27 @@ os::Service ServiceManager::tryGetService(const std::string& name, bool startIfN
 static bool isRomService(const std::string& name) {
     return name.compare(0, 7, "lineage") == 0
         || name.compare(0, 15, "vendor.lineage.") == 0
-        || name == "profile";
+        || name.compare(0, 10, "vendor.rr.") == 0
+        || name.compare(0, 3, "rr.") == 0
+        || name.compare(0, 13, "vendor.aospa.") == 0
+        || name.compare(0, 6, "aospa.") == 0
+        || name.compare(0, 15, "vendor.penguin.") == 0
+        || name.compare(0, 8, "penguin.") == 0
+        || name == "profile"
+        || name == "pocket"
+        || name == "lmo_freeform"
+        || name == "adbroot_service"
+        || name == "obscura"
+        || name == "pih_manager"
+        || name == "power_insight";
 }
 
 static bool isUntrustedCaller(const Access::CallingContext& ctx) {
     if (ctx.uid < AID_APP_START) return false;
-    return ctx.sid.find("untrusted_app") != std::string::npos;
+    return ctx.sid.find("untrusted_app") != std::string::npos
+        || ctx.sid.find("isolated_app") != std::string::npos
+        || ctx.sid.find("ephemeral_app") != std::string::npos
+        || ctx.sid.find("gmscore_app") != std::string::npos;
 }
 
 os::ServiceWithMetadata ServiceManager::tryGetBinder(const std::string& name,
